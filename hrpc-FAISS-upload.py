@@ -1,3 +1,4 @@
+import os
 from langchain_community.document_loaders import DirectoryLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_google_genai import GoogleGenerativeAIEmbeddings
@@ -22,7 +23,7 @@ def upload_htmls():
 
     #Split loaded documents into Chunks using CharacterTextSplitter
     text_splitter = RecursiveCharacterTextSplitter(
-        chunk_size=500, chunk_overlap=50, separater={"\n\n", "\n", " ", ""}
+        chunk_size=500, chunk_overlap=50, separators=["\n\n", "\n", " ", ""]
     )
 
     split_documents = text_splitter.split_documents(documents=documents)
@@ -31,7 +32,7 @@ def upload_htmls():
     print(split_documents[0].metadata)
 
     #Upload chunks as vector embeddings into FAISS
-    embeddings = GoogleGenerativeAIEmbeddings()
+    embeddings = GoogleGenerativeAIEmbeddings(model='gemini-embedding-001', GOOGLE_API_KEY=os.getenv("GOOGLE_API_KEY"))
     db = FAISS.from_documents(split_documents, embeddings)
     #Save the FAISS DB locally
     db.save_local("faiss_index")
