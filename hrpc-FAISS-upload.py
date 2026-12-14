@@ -45,8 +45,8 @@ def faiss_query():
     3. This retrieves semantically matching Vectors from the DB
     """
 
-    embeddings = GoogleGenerativeAIEmbeddings()
-    new_db = FAISS.load_local("false_index", embeddings)
+    embeddings = GoogleGenerativeAIEmbeddings(model='gemini-embedding-001', GOOGLE_API_KEY=os.getenv("GOOGLE_API_KEY"))
+    new_db = FAISS.load_local("faiss_index", embeddings, allow_dangerous_deserialization=True)
 
     query = "Explain the Candidate Onboarding process."
     docs = new_db.similarity_search(query)
@@ -60,6 +60,6 @@ def faiss_query():
 
 if __name__ == "__main__":
     #The below code 'upload_htmls()' is executed only once and then commeted as the Vector Database is experiments
-    upload_htmls()
+    #upload_htmls()
     #The below function is experimental to trigger a semantic search on the Vector DB
-    #faiss_query()
+    faiss_query()
