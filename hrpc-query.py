@@ -81,3 +81,51 @@ def query(question, chat_history):
     )
 
     qa_chain = create_stuff_documents_chain(llm, qa_prompt)
+
+    convo_qa_chain = create_retrieval_chain(history_aware_retriever, qa_chain)
+
+    return convo_qa_chain.invoke({
+        "input": question,
+        "chat_history": chat_history,
+    })
+
+def show_ui():
+    """
+    This function does the following:
+    1. Implements the Streamlim UI
+    2. Implements two session_state variables - 'messages' - to contain the accumulating Questions and Answers to be displayed on the UI and
+        'chat_history' - the accumulating question-answer pairs as a List of Tuples to be served to the Retriever object as chat_history
+    3. For each user query, the response is obtained by invoking the 'query' function and the chat histories are built up
+    """
+
+    st.title("Yours Truly Human Resources Chatbot")
+    st.image("HR-ChatBot/c4x-cbt.png")
+    st.subheader("Please enter your HR Query")
+    # Initialize chat history
+    if "messages" not in st.session_state:
+        st.session_state.messages = []
+        st.session_state.chat_history = []
+
+    # Display chat messages from history on app rerun
+    for message in st.session_state.messages:
+        with st.chat_message(message["role"]):
+            st.markdown(message["content"])
+
+    # Accept user input
+    if prompt := st.chat_input("Enter yout HR Policy related Query: "):
+        # Invoke the function with the Retriever with chat history and display responses in chat container in queue
+        with st.spinner("Working on your query...."):
+            response = query(question=prompt, chat_history=st.session_state.chat_history)
+            with st.chat_message("user"):
+                st.markdown(prompt)
+            with st.chat_message("assistant"):
+                st.markdown(response["answer"])
+
+                # Append user message to chat history
+                st.session_state.messages.append({"role": "user", "content":prompt})
+                st.session_state.messages.append({"role": "assistant", "content": response["answer"]})
+                st.session_state.chat_history.extend([(prompt, response["answer"])])
+
+# Program Entry....
+if __name__ == "__main__":
+    show_ui() 
