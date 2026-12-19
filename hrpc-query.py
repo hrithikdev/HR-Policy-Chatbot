@@ -2,12 +2,13 @@
 # with tons of HR policies, practices and domain knowledge. The Chatbot will give the user the ability to query on any
 # HR related information in a conversation form with conversational memory like ChatGPT.
 # The UI of the Chatbot is done using the Streamlit Library.
-
+import os
 from langchain_google_genai import GoogleGenerativeAIEmbeddings
 from google import genai
+from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_community.vectorstores import FAISS
-from langchain.chains import create_retrieval_chain, create_history_aware_retriever
-from langchain.chains.combine_documents import create_stuff_documents_chain
+from langchain_classic.chains import create_retrieval_chain, create_history_aware_retriever
+from langchain_classic.chains.combine_documents import create_stuff_documents_chain
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.messages import HumanMessage, AIMessage
 
@@ -40,9 +41,9 @@ def query(question, chat_history):
     """
 
     chat_history = build_chat_history(chat_history)
-    embeddings = GoogleGenerativeAIEmbeddings(model='gemini-embedding-001', GOOGLE_API_KEY=os.getenv("GOOGLE_API_KEY"))
-    new_db = FAISS.load_local("HR-ChatBot-faiss_index", embeddings, allow_dangerous_deserialization=True)
-    llm = client.models.generate_content(model="gemini-2.5-flash", temperature=0)
+    embeddings = GoogleGenerativeAIEmbeddings(model='gemini-embedding-001', google_api_key=os.getenv("GOOGLE_API_KEY"))
+    new_db = FAISS.load_local("faiss_index", embeddings, allow_dangerous_deserialization=True)
+    llm = ChatGoogleGenerativeAI(model="gemini-2.5-flash", temperature=0, google_api_key=os.getenv("GOOGLE_API_KEY"))
 
     condense_question_system_template = (
         "Given a chat history and the latest user question "
@@ -99,7 +100,7 @@ def show_ui():
     """
 
     st.title("Yours Truly Human Resources Chatbot")
-    st.image("HR-ChatBot/c4x-cbt.png")
+    st.image("Images/hr-image.png")
     st.subheader("Please enter your HR Query")
     # Initialize chat history
     if "messages" not in st.session_state:
